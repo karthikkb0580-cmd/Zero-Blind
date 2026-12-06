@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zeroblind"
+version = "0.1.0"
+description = "An engineering intelligence layer for AI coding agents"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pyyaml",
+    "jsonschema"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov"
+]
+
+[project.scripts]
+zeroblind = "zeroblind.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
