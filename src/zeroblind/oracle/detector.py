@@ -3,167 +3,135 @@ from collections.abc import Mapping
 
 from zeroblind.oracle.models import FactStatus, ProjectFact
 from zeroblind.oracle.registry import KnowledgeRegistry
+from zeroblind.oracle.inference import InferenceEngine
 
 
-FEATURE_ALIASES: dict[str, tuple[str, ...]] = {
+FEATURE_ALIASES = {
     "authentication": (
-        "authentication",
-        "login",
-        "log in",
-        "sign in",
-        "signin",
-        "password authentication",
-        "oauth",
-        "sso"
+        "authentication", "login", "log in", "sign in",
+        "signin", "password authentication", "oauth", "sso",
+        "user authentication"
     ),
     "user_accounts": (
-        "user accounts",
-        "user registration",
-        "signup",
-        "sign up",
-        "login",
-        "user profiles"
+        "user accounts", "user registration", "signup",
+        "sign up", "login", "user profiles", "customer accounts"
     ),
     "user_owned_data": (
-        "user-owned data",
-        "personal dashboard",
-        "private documents",
-        "user files",
-        "private profile",
-        "personal records"
+        "user-owned data", "personal dashboard",
+        "private documents", "user files", "private profile",
+        "personal records", "customer records"
     ),
     "sql_database": (
-        "sql database",
-        "postgresql",
-        "postgres",
-        "mysql",
-        "sqlite",
-        "mariadb",
-        "sql server",
-        "relational database"
+        "sql database", "postgresql", "postgres", "mysql",
+        "sqlite", "mariadb", "sql server", "relational database"
     ),
     "untrusted_input": (
-        "user input",
-        "user-submitted data",
-        "public forms",
-        "search input",
-        "form submissions",
-        "user submissions"
+        "user input", "user-submitted data", "public forms",
+        "search input", "form submissions", "user submissions",
+        "user-controlled input", "external input"
     ),
     "persistent_data": (
-        "persistent data",
-        "database storage",
-        "postgresql",
-        "postgres",
-        "mysql",
-        "sqlite",
-        "mongodb",
-        "database",
-        "store records"
+        "persistent data", "database storage", "postgresql",
+        "postgres", "mysql", "sqlite", "mongodb",
+        "database", "store records", "persistent storage"
     ),
     "data_loss_unacceptable": (
-        "no data loss acceptable",
-        "critical business data",
-        "financial records",
-        "permanent records",
+        "data loss unacceptable", "critical business data",
+        "financial records", "permanent records",
         "critical medical records"
     ),
     "backups": (
-        "backup",
-        "backups",
-        "database backup",
-        "automated backups",
-        "snapshot backups"
+        "backup", "backups", "database backup",
+        "automated backups", "snapshot backups"
     ),
     "multi_step_database_writes": (
-        "database transactions",
-        "multi-step writes",
-        "inventory updates",
-        "order processing",
-        "money transfer",
-        "multi-step database writes"
+        "database transactions", "multi-step writes",
+        "inventory updates", "order processing",
+        "money transfer", "multi-step database writes"
     ),
     "production_deployment": (
-        "production deployment",
-        "production environment",
-        "public launch",
-        "production server",
-        "deploy to production",
-        "live deployment"
+        "production deployment", "production environment",
+        "public launch", "production server",
+        "deploy to production", "live deployment"
     ),
     "network_service": (
-        "web application",
-        "website",
-        "web server",
-        "backend service",
-        "rest api",
-        "fastapi",
-        "express server",
-        "network service"
+        "web application", "website", "web server",
+        "backend service", "rest api", "fastapi",
+        "express server", "network service"
     ),
     "public_api": (
-        "public api",
-        "public endpoints",
-        "open api",
-        "public rest api",
-        "public graphql api"
+        "public api", "public endpoints",
+        "public rest api", "public graphql api"
     ),
     "payments": (
-        "payments",
-        "payment gateway",
-        "online payment",
-        "online payments",
-        "stripe",
-        "razorpay",
-        "checkout",
-        "upi payments"
+        "payments", "payment gateway", "online payment",
+        "online payments", "stripe", "razorpay",
+        "checkout", "upi payments"
     ),
     "user_interface": (
-        "user interface",
-        "frontend",
-        "website",
-        "dashboard",
-        "web application",
-        "react",
-        "mobile app",
-        "landing page"
+        "user interface", "frontend", "website",
+        "dashboard", "web application", "react",
+        "mobile app", "landing page"
     ),
     "llm_application": (
-        "llm",
-        "large language model",
-        "rag",
-        "ai chatbot",
-        "ai agent",
-        "generative ai",
-        "language model"
+        "llm", "large language model", "rag", "ai chatbot",
+        "ai agent", "generative ai", "language model"
     ),
     "untrusted_content": (
-        "user-uploaded documents",
-        "uploaded documents",
-        "external websites",
-        "retrieved content",
-        "user-generated content",
-        "external documents",
+        "user-uploaded documents", "uploaded documents",
+        "external websites", "retrieved content",
+        "user-generated content", "external documents",
         "web scraping"
     )
 }
 
 
-NEGATIVE_PREFIX = re.compile(
-    r"\b(?:no|without|exclude|excluding|do not use|"
-    r"does not use|not using|don't use)\s+(?:any\s+)?$"
-)
-
-
-UNCERTAIN_CLAUSE = re.compile(
-    r"\b(?:maybe|might|could|if|whether|optional|consider|"
-    r"not|never|no|without|exclude|excluding|avoid|"
-    r"don't|doesn't|isn't|won't)\b"
-)
+SPECIFIC_TECHNOLOGIES = {
+    "postgresql", "postgres", "mysql", "sqlite",
+    "mariadb", "sql server", "mongodb", "stripe",
+    "razorpay", "oauth", "sso", "react", "fastapi",
+    "express server", "upi payments"
+}
 
 
 CLAUSE_SEPARATOR = re.compile(
-    r"[.!?;\n]+|\b(?:but|however|whereas)\b"
+    r"[.!?;\n]+|\b(?:but|however|whereas|instead)\b"
+)
+
+SCOPE_SEPARATOR = re.compile(
+    r"(?:\band\b|,)\s*"
+    r"(?=(?:we\s+)?(?:use|add|include|enable|require|"
+    r"support|build|create|implement|deploy|store|"
+    r"accept|process|allow|handle|need|with|without|"
+    r"no|not|avoid|exclude|consider|maybe|might|"
+    r"could|will|must|should)\b)"
+)
+
+NEGATION = re.compile(
+    r"\b(?:no|without|not|never|avoid|exclude|excluding|"
+    r"don't|doesn't|won't|cannot|can't)\b"
+)
+
+UNCERTAINTY = re.compile(
+    r"\b(?:maybe|might|could|may|if|unless|whether|"
+    r"optional|consider|possibly|potentially|undecided|"
+    r"not sure|not required|not necessary)\b"
+)
+
+UNCERTAIN_SUFFIX = re.compile(
+    r"^\s*(?:(?:is|are|will be|would be)\s+)?"
+    r"(?:optional|undecided|not required|not necessary|"
+    r"might|could|may|if|possibly|potentially)\b"
+)
+
+NEGATIVE_SUFFIX = re.compile(
+    r"^\s*(?:(?:is|are|will be)\s+)?"
+    r"(?:disabled|excluded|unsupported|"
+    r"not supported|not included|not used)\b"
+)
+
+CONDITIONAL = re.compile(
+    r"\b(?:if|unless|whether)\b"
 )
 
 
@@ -178,7 +146,7 @@ class FeatureDetector:
         )
 
         self.features = self.registry.features()
-
+        self.inference = InferenceEngine()
         self.patterns = {}
 
         for feature in self.features:
@@ -200,6 +168,82 @@ class FeatureDetector:
                 rf"(?<!\w)(?:{alternatives})(?!\w)"
             )
 
+    def _normalize(self, description: str) -> str:
+        text = description.casefold().replace("’", "'")
+
+        text = re.sub(
+            r"\bnot only\b",
+            "",
+            text
+        )
+
+        text = re.sub(
+            r"\bno data loss (?:is )?acceptable\b",
+            "data loss unacceptable",
+            text
+        )
+
+        text = re.sub(
+            r"\bdata loss is unacceptable\b",
+            "data loss unacceptable",
+            text
+        )
+
+        return text
+
+    def _clauses(self, description: str) -> tuple[str, ...]:
+        clauses = []
+
+        for fragment in CLAUSE_SEPARATOR.split(
+            self._normalize(description)
+        ):
+            parts = (
+                [fragment]
+                if CONDITIONAL.search(fragment)
+                else SCOPE_SEPARATOR.split(fragment)
+            )
+
+            for part in parts:
+                normalized = re.sub(
+                    r"\s+", " ", part
+                ).strip()
+
+                if normalized:
+                    clauses.append(normalized)
+
+        return tuple(clauses)
+
+    def _classify(
+        self,
+        clause: str,
+        match: re.Match
+    ) -> str:
+        prefix = clause[:match.start()]
+        suffix = clause[match.end():]
+
+        if (
+            CONDITIONAL.search(clause)
+            or UNCERTAINTY.search(prefix)
+            or UNCERTAIN_SUFFIX.search(suffix)
+        ):
+            return "uncertain"
+
+        negative = (
+            NEGATION.search(prefix)
+            or NEGATIVE_SUFFIX.search(suffix)
+        )
+
+        if negative:
+            if match.group() in SPECIFIC_TECHNOLOGIES:
+                return "uncertain"
+
+            return "negative"
+
+        if re.search(r"\bor\b", clause):
+            return "uncertain"
+
+        return "positive"
+
     def detect(
         self,
         description: str,
@@ -216,86 +260,84 @@ class FeatureDetector:
 
         self._validate_confirmed(confirmed)
 
-        normalized = description.casefold().replace(
-            "’",
-            "'"
-        )
-
-        clauses = tuple(
-            re.sub(r"\s+", " ", clause).strip()
-            for clause in CLAUSE_SEPARATOR.split(normalized)
-            if clause.strip()
-        )
-
+        clauses = self._clauses(description)
         facts = {}
 
         for feature in self.features:
-            positives = set()
-            negatives = set()
+            positive = set()
+            negative = set()
+            uncertain = set()
 
             for clause in clauses:
-                pattern = self.patterns[feature]
+                for match in self.patterns[feature].finditer(clause):
+                    classification = self._classify(
+                        clause, match
+                    )
 
-                for match in pattern.finditer(clause):
-                    prefix = clause[:match.start()]
-
-                    if NEGATIVE_PREFIX.search(prefix):
-                        negatives.add(clause)
-                    elif not UNCERTAIN_CLAUSE.search(clause):
-                        positives.add(clause)
+                    if classification == "positive":
+                        positive.add(clause)
+                    elif classification == "negative":
+                        negative.add(clause)
+                    else:
+                        uncertain.add(clause)
 
             if feature in confirmed:
                 value = confirmed[feature]
-
-                conflicting = (
-                    negatives if value else positives
-                )
+                conflict = negative if value else positive
 
                 source = "Explicit user confirmation"
 
-                if conflicting:
+                if conflict:
                     source += "; conflicts with inferred text"
 
                 facts[feature] = ProjectFact(
-                    name=feature,
-                    value=value,
-                    status=FactStatus.CONFIRMED,
-                    source=source
+                    feature,
+                    value,
+                    FactStatus.CONFIRMED,
+                    source
                 )
 
-            elif positives and negatives:
+            elif positive and negative:
                 facts[feature] = ProjectFact(
-                    name=feature,
-                    value=None,
-                    status=FactStatus.UNKNOWN,
-                    source="Conflicting textual evidence"
+                    feature,
+                    None,
+                    FactStatus.UNKNOWN,
+                    "Conflicting textual evidence"
                 )
 
-            elif positives:
+            elif uncertain:
                 facts[feature] = ProjectFact(
-                    name=feature,
-                    value=True,
-                    status=FactStatus.ASSUMED,
-                    source=" | ".join(sorted(positives))
+                    feature,
+                    None,
+                    FactStatus.UNKNOWN,
+                    "Uncertain textual evidence"
                 )
 
-            elif negatives:
+            elif positive:
                 facts[feature] = ProjectFact(
-                    name=feature,
-                    value=False,
-                    status=FactStatus.ASSUMED,
-                    source=" | ".join(sorted(negatives))
+                    feature,
+                    True,
+                    FactStatus.ASSUMED,
+                    " | ".join(sorted(positive))
+                )
+
+            elif negative:
+                facts[feature] = ProjectFact(
+                    feature,
+                    False,
+                    FactStatus.ASSUMED,
+                    " | ".join(sorted(negative))
                 )
 
             else:
                 facts[feature] = ProjectFact(
-                    name=feature,
-                    value=None,
-                    status=FactStatus.UNKNOWN,
-                    source="Insufficient evidence"
+                    feature,
+                    None,
+                    FactStatus.UNKNOWN,
+                    "Insufficient evidence"
                 )
 
-        return facts
+        return self.inference.infer(facts)
 
     def _validate_confirmed(
         self,
