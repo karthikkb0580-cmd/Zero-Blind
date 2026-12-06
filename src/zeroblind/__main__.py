@@ -1,3 +1,3 @@
-from zeroblind.cli import main
+from zeroblind.entrypoint import main
 
 raise SystemExit(main())

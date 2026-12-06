@@ -143,3 +143,24 @@ Report completed work, verification evidence,
 remaining risks and unresolved requirements.
 
 Never conceal failures or unsupported assumptions.
+
+## Oracle Integration
+
+For new applications, major feature changes, architecture
+reviews and engineering risk discovery, consult:
+
+[Oracle Discovery Protocol](references/oracle.md)
+
+When the ZeroBlind CLI is available, use its discovery
+engine to evaluate engineering requirements.
+
+Use the agent's contextual reasoning to identify additional
+requirements that the deterministic registry may not cover.
+
+Keep inferred information separate from confirmed facts.
+
+Follow the highest-priority relevant discovery question,
+explain its purpose and record the user's answer.
+
+Never interpret an Oracle report as proof of implementation,
+security, verification or production readiness.

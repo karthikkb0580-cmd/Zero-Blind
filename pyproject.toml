@@ -21,7 +21,7 @@ dev = [
 ]
 
 [project.scripts]
-zeroblind = "zeroblind.cli:main"
+zeroblind = "zeroblind.entrypoint:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -25,3 +25,8 @@ reports/
 .idea/
 .DS_Store
 Thumbs.db
+.zeroblind/
+.coverage
+.coverage.*
+htmlcov/
+results/oracle_discovery.json
