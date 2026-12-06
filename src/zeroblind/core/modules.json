@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "modules": [
+    {
+      "id": "oracle",
+      "name": "ZeroBlind Oracle",
+      "description": "Hidden engineering requirements and adaptive discovery",
+      "status": "planned",
+      "modes": ["discover", "architect", "audit"],
+      "domains": ["requirements", "risks", "discovery"]
+    },
+    {
+      "id": "atlas",
+      "name": "ZeroBlind Atlas",
+      "description": "System design and architectural decisions",
+      "status": "planned",
+      "modes": ["architect"],
+      "domains": ["architecture", "system-design", "distributed-systems"]
+    },
+    {
+      "id": "vision",
+      "name": "ZeroBlind Vision",
+      "description": "Frontend design, accessibility and UI UX integration",
+      "status": "planned",
+      "modes": ["design"],
+      "domains": ["frontend", "ui", "ux", "accessibility"]
+    },
+    {
+      "id": "sentinel",
+      "name": "ZeroBlind Sentinel",
+      "description": "Backend development and application security",
+      "status": "planned",
+      "modes": ["build", "audit", "fix"],
+      "domains": ["backend", "api", "security", "authentication", "authorization"]
+    },
+    {
+      "id": "vault",
+      "name": "ZeroBlind Vault",
+      "description": "Database design, security, backup and restoration",
+      "status": "planned",
+      "modes": ["architect"],
+      "domains": ["database", "backup", "recovery", "sql", "migration"]
+    },
+    {
+      "id": "pulse",
+      "name": "ZeroBlind Pulse",
+      "description": "Performance, capacity estimation and load testing",
+      "status": "planned",
+      "modes": ["optimize"],
+      "domains": ["performance", "load", "scaling", "concurrency"]
+    },
+    {
+      "id": "nexus",
+      "name": "ZeroBlind Nexus",
+      "description": "Deployment, cloud infrastructure and DevSecOps",
+      "status": "planned",
+      "modes": ["deploy"],
+      "domains": ["deployment", "cloud", "docker", "ci-cd", "monitoring"]
+    },
+    {
+      "id": "guardian",
+      "name": "ZeroBlind Guardian",
+      "description": "Testing, evidence validation and production readiness",
+      "status": "planned",
+      "modes": ["build", "audit", "fix", "test", "deploy", "review"],
+      "domains": ["testing", "verification", "readiness"]
+    },
+    {
+      "id": "mentor",
+      "name": "ZeroBlind Mentor",
+      "description": "Contextual engineering education",
+      "status": "planned",
+      "modes": ["teach"],
+      "domains": ["education", "learning", "interview"]
+    }
+  ]
+}

@@ -29,3 +29,5 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
+[tool.setuptools.package-data]
+"zeroblind.core" = ["modules.json"]
