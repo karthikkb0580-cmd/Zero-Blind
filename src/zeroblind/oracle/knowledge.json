@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "AUTH-001",
+      "title": "Secure Authentication",
+      "domain": "authentication",
+      "risk": "high",
+      "specialist": "sentinel",
+      "when": {
+        "authentication": true
+      },
+      "explanation": "Weak authentication can allow unauthorized users to access accounts.",
+      "question": "How will users authenticate and recover their accounts?",
+      "recommendation": "Use an established authentication implementation instead of designing custom cryptography.",
+      "controls": [
+        "Secure credential storage when passwords are used",
+        "Session expiration",
+        "Login rate limiting",
+        "Secure account recovery"
+      ],
+      "verification": [
+        "Test invalid credentials",
+        "Test session expiration",
+        "Test account recovery",
+        "Test login rate limits"
+      ],
+      "residual_risk": "Credential theft and social engineering remain possible."
+    },
+    {
+      "id": "AUTH-002",
+      "title": "Object-Level Authorization",
+      "domain": "authorization",
+      "risk": "high",
+      "specialist": "sentinel",
+      "when": {
+        "user_accounts": true,
+        "user_owned_data": true
+      },
+      "explanation": "Authenticated users may attempt to access resources belonging to other users.",
+      "question": "How will the backend verify that users own or are authorized to access requested resources?",
+      "recommendation": "Enforce resource ownership and permission checks on the server.",
+      "controls": [
+        "Server-side authorization",
+        "Deny-by-default access policies",
+        "Resource ownership validation"
+      ],
+      "verification": [
+        "Test cross-account access with isolated test accounts",
+        "Test unauthorized resource modification",
+        "Test permission boundaries"
+      ],
+      "residual_risk": "New endpoints may introduce missing authorization checks."
+    },
+    {
+      "id": "SQL-001",
+      "title": "SQL Injection Prevention",
+      "domain": "database",
+      "risk": "high",
+      "specialist": "vault",
+      "when": {
+        "sql_database": true,
+        "untrusted_input": true
+      },
+      "explanation": "Unsafe SQL construction can allow untrusted input to alter database query behavior.",
+      "question": "How will database queries safely handle user-controlled input?",
+      "recommendation": "Use parameterized queries and properly configured database libraries.",
+      "controls": [
+        "Parameterized database queries",
+        "Least-privilege database accounts",
+        "Allowlisted dynamic query identifiers"
+      ],
+      "verification": [
+        "Review query construction",
+        "Run authorized injection regression tests",
+        "Verify database account permissions"
+      ],
+      "residual_risk": "Unsafe raw queries or dynamically constructed identifiers may bypass protections."
+    },
+    {
+      "id": "DB-001",
+      "title": "Database Backup Strategy",
+      "domain": "backup",
+      "risk": "high",
+      "specialist": "vault",
+      "when": {
+        "persistent_data": true,
+        "data_loss_unacceptable": true
+      },
+      "explanation": "Hardware failures, accidental deletion and application defects can permanently destroy important data.",
+      "question": "How much data loss can the application tolerate?",
+      "recommendation": "Define a Recovery Point Objective and schedule backups accordingly.",
+      "controls": [
+        "Automated backups",
+        "Backup retention policy",
+        "Protected backup storage",
+        "Backup failure alerts"
+      ],
+      "verification": [
+        "Verify backup completion",
+        "Verify backup retention",
+        "Verify backup access restrictions"
+      ],
+      "residual_risk": "Backups may be corrupted, incomplete or inaccessible during an incident."
+    },
+    {
+      "id": "DB-002",
+      "title": "Backup Restoration Testing",
+      "domain": "recovery",
+      "risk": "high",
+      "specialist": "vault",
+      "when": {
+        "backups": true
+      },
+      "explanation": "A successful backup does not prove that application data can be restored.",
+      "question": "Has a backup been restored successfully in an isolated environment?",
+      "recommendation": "Perform periodic restoration exercises and measure recovery time.",
+      "controls": [
+        "Isolated restoration environment",
+        "Recovery Time Objective",
+        "Documented recovery procedure"
+      ],
+      "verification": [
+        "Restore a representative backup",
+        "Verify restored data integrity",
+        "Measure actual recovery duration"
+      ],
+      "residual_risk": "A real disaster may differ from the tested recovery scenario."
+    },
+    {
+      "id": "DB-003",
+      "title": "Transaction Consistency",
+      "domain": "database",
+      "risk": "high",
+      "specialist": "vault",
+      "when": {
+        "multi_step_database_writes": true
+      },
+      "explanation": "Partial database updates can leave business records in inconsistent states.",
+      "question": "Which operations must complete entirely or fail entirely?",
+      "recommendation": "Define transaction boundaries around operations requiring atomicity.",
+      "controls": [
+        "Database transactions",
+        "Rollback handling",
+        "Database integrity constraints"
+      ],
+      "verification": [
+        "Simulate intermediate operation failure",
+        "Verify transaction rollback",
+        "Verify database consistency"
+      ],
+      "residual_risk": "External services may not participate in local database transactions."
+    },
+    {
+      "id": "PERF-001",
+      "title": "Server Capacity Planning",
+      "domain": "performance",
+      "risk": "moderate",
+      "specialist": "pulse",
+      "when": {
+        "production_deployment": true,
+        "network_service": true
+      },
+      "explanation": "Insufficient CPU, memory or request capacity can make an application unavailable under load.",
+      "question": "What concurrent usage and peak request volume should the application support?",
+      "recommendation": "Estimate expected workload and verify capacity with controlled load tests.",
+      "controls": [
+        "Workload estimates",
+        "Resource monitoring",
+        "Latency objectives",
+        "Capacity testing"
+      ],
+      "verification": [
+        "Measure request throughput",
+        "Measure percentile latency",
+        "Measure CPU and memory usage",
+        "Measure error rates under representative load"
+      ],
+      "residual_risk": "Real production traffic may differ from the tested workload."
+    },
+    {
+      "id": "API-001",
+      "title": "API Rate Limiting",
+      "domain": "api",
+      "risk": "moderate",
+      "specialist": "sentinel",
+      "when": {
+        "public_api": true
+      },
+      "explanation": "Unlimited requests can exhaust resources or enable application abuse.",
+      "question": "What request limits are appropriate for public and authenticated users?",
+      "recommendation": "Apply endpoint-specific rate limits and resource consumption limits.",
+      "controls": [
+        "Request rate limiting",
+        "Request size restrictions",
+        "Timeouts",
+        "Abuse monitoring"
+      ],
+      "verification": [
+        "Verify excessive requests are restricted",
+        "Verify legitimate requests remain available",
+        "Verify resource limits"
+      ],
+      "residual_risk": "Distributed abuse may exceed application-level protection."
+    },
+    {
+      "id": "PAY-001",
+      "title": "Payment Integrity",
+      "domain": "payments",
+      "risk": "critical",
+      "specialist": "sentinel",
+      "when": {
+        "payments": true
+      },
+      "explanation": "Duplicate requests and unverified payment events may cause incorrect financial records.",
+      "question": "How will payment confirmation, duplicate requests and refunds be handled?",
+      "recommendation": "Use provider-supported payment verification and idempotent processing.",
+      "controls": [
+        "Server-side payment verification",
+        "Idempotency",
+        "Payment state validation",
+        "Webhook signature verification when applicable"
+      ],
+      "verification": [
+        "Test duplicate payment notifications",
+        "Test invalid payment confirmation",
+        "Test interrupted payment flows"
+      ],
+      "residual_risk": "Provider outages and reconciliation discrepancies remain possible."
+    },
+    {
+      "id": "OPS-001",
+      "title": "Deployment Rollback",
+      "domain": "deployment",
+      "risk": "high",
+      "specialist": "nexus",
+      "when": {
+        "production_deployment": true
+      },
+      "explanation": "A defective release can interrupt service and corrupt application behavior.",
+      "question": "How will the application recover from a failed release?",
+      "recommendation": "Maintain versioned deployments and a tested recovery procedure.",
+      "controls": [
+        "Versioned deployment artifacts",
+        "Health checks",
+        "Rollback procedure",
+        "Migration compatibility assessment"
+      ],
+      "verification": [
+        "Simulate a failed release in staging",
+        "Verify rollback behavior",
+        "Verify post-recovery data consistency"
+      ],
+      "residual_risk": "Irreversible database changes may prevent simple application rollback."
+    },
+    {
+      "id": "UI-001",
+      "title": "Frontend Accessibility",
+      "domain": "accessibility",
+      "risk": "moderate",
+      "specialist": "vision",
+      "when": {
+        "user_interface": true
+      },
+      "explanation": "Inaccessible interfaces can prevent users with disabilities from completing important workflows.",
+      "question": "Can users navigate and operate the application without a mouse?",
+      "recommendation": "Use semantic interface components and accessible interaction patterns.",
+      "controls": [
+        "Keyboard navigation",
+        "Visible focus indicators",
+        "Accessible form labels",
+        "Sufficient color contrast"
+      ],
+      "verification": [
+        "Perform keyboard navigation testing",
+        "Inspect accessible names",
+        "Check color contrast",
+        "Test representative screen reader workflows"
+      ],
+      "residual_risk": "Automated accessibility tests cannot detect every usability barrier."
+    },
+    {
+      "id": "AI-001",
+      "title": "Prompt Injection Resistance",
+      "domain": "ai_security",
+      "risk": "high",
+      "specialist": "sentinel",
+      "when": {
+        "llm_application": true,
+        "untrusted_content": true
+      },
+      "explanation": "Untrusted content may contain instructions that influence an AI system to behave outside its intended boundaries.",
+      "question": "Can the AI system access sensitive information or execute external actions?",
+      "recommendation": "Treat model outputs and retrieved content as untrusted and enforce permissions outside the model.",
+      "controls": [
+        "Least-privilege tool permissions",
+        "External authorization enforcement",
+        "Sensitive data access controls",
+        "Approval for consequential actions"
+      ],
+      "verification": [
+        "Test adversarial content in an isolated environment",
+        "Verify unauthorized tool actions are rejected",
+        "Verify restricted data remains inaccessible"
+      ],
+      "residual_risk": "Prompt injection resistance cannot be guaranteed through prompting alone."
+    }
+  ]
+}

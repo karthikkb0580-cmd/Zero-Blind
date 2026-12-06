@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "An engineering intelligence layer for AI coding agents"
 readme = "README.md"
 requires-python = ">=3.14"
+
 dependencies = [
     "pyyaml",
     "jsonschema"
@@ -29,5 +30,10 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
+
 [tool.setuptools.package-data]
 "zeroblind.core" = ["modules.json"]
+"zeroblind.oracle" = [
+    "knowledge.json",
+    "knowledge.schema.json"
+]
